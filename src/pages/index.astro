@@ -47,7 +47,7 @@ const finished = books.filter((b) => !b.reading);
           </ul>
         </section>
 
-        <section id="orlok" data-tab="projects">
+        <section id="orlok" data-tab="projects" data-whole>
           <div>
             <h2>Orlok</h2>
             <p>
@@ -62,13 +62,13 @@ const finished = books.filter((b) => !b.reading);
           </Show>
         </section>
 
-        <section id="gots" data-tab="projects">
+        <section id="gots" data-tab="projects" data-whole>
           <div>
             <h2>Gots</h2>
             <p>
               Ask from your phone, close it, and come back to a pull request. The agents run on your own computer.
             </p>
-            <p>
+            <p class="more">
               Give it a claim to check, and one agent looks for proof while another looks for the opposite. Then{' '}
               <a href={`${gots}/blob/main/docs/adr/0143-a-claim-is-read-in-two-blind-lanes-and-labelled-by-code.md`}>plain code decides</a>,
               not a model.

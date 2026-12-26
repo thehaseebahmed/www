@@ -30,10 +30,9 @@ export interface Moment {
   ex: number;
   ey: number;
   pointer: { x: number; y: number } | null;
-  /** How far the page has moved the background, in units */
+  /** On phones: how far the page has scrolled, in screens, and how wide the margin beside the text is */
   drift: number;
-  /** How much of the page has been read, from 0 to 1 */
-  read: number;
+  gutter: number;
 }
 
 export interface Job {
@@ -314,19 +313,141 @@ const shelf: Scene = (i, { t }) => {
   return { x, y: foot - h * 0.56, w: 0.13, h: h * (0.35 + noise(k + 9) * 0.25), a: 1 };
 };
 
-/** Phones: two strings of dots behind the text. They keep to the sides, and are faint where they cross it. The coloured dot shows how far down the page you are. */
-const weave: Scene = (i, { t, ex, ey, drift, read }) => {
-  const side = ex - 0.29;
-  if (i === HERO) return dot(side, (read * 2 - 1) * (ey - 0.6), 0.34);
-  const n = i > HERO ? i - 1 : i;
-  const string = n % 2;
-  const span = 2 * ey + 2;
-  const along = (Math.floor(n / 2) + string * 0.5) / 50 - drift / span;
-  const lap = Math.floor(along);
-  const swing = Math.sin(along * span * 0.5 + t * 0.16 + string * Math.PI);
-  const x = Math.tanh(swing * 3.6) * side;
-  const near = ease((Math.abs(x) / side - 0.93) / 0.05);
-  return dot(x, (along - lap - 0.5) * span, 0.1 + 0.1 * noise(n + 40), (0.09 + 0.71 * near) * edges(along - lap, 0.03), lap);
+// Phones: every section has a scene behind the text, as large as the screen. The dots are clear
+// along the sides and faint where they pass under words. Scrolling hurries them along.
+
+/** How clear a dot is at `x`: full in the margin, faint behind the text */
+const veil = (x: number, { ex, gutter }: Moment) => 0.07 + 0.75 * ease((Math.abs(x) - (ex - gutter * 1.05)) / (gutter * 0.4));
+/** The middle of the margin */
+const margin = ({ ex, gutter }: Moment) => ex - gutter * 0.48;
+const clock = ({ t, drift }: Moment) => t + drift * 0.9;
+
+/** Projects: rings that are wider than the screen, so they rise on one side and sink on the other. */
+const orbits: Scene = (i, m) => {
+  const time = clock(m);
+  const ring = i % 4;
+  const angle = (Math.floor(i / 4) / 25) * TAU + time * (ring % 2 ? -0.07 : 0.07) + ring * 0.4;
+  const x = Math.sin(angle) * margin(m) * (1 - (ring === 0 ? 0 : 0.03));
+  const y = Math.cos(angle) * (m.ey * (0.98 - ring * 0.27));
+  return i === HERO ? dot(margin(m) * Math.sin(time * 0.16), m.ey * 0.98 * Math.cos(time * 0.16), 0.36) : dot(x, y, 0.2 - ring * 0.025, veil(x, m));
 };
 
-export const scenes = { weave, postcard, ripple, launcher, lanes, gather, filter, metro, shelf };
+/** Orlok: a launcher as large as the screen. Its edge runs round, and the coloured dot goes down the list. */
+const list: Scene = (i, m) => {
+  const time = clock(m);
+  const rows = 7;
+  const rowY = (n: number) => (n - (rows - 1) / 2) * ((2 * m.ey - 2) / (rows - 1));
+  const at = Math.floor(time / 1.1) % (rows * 2 - 2);
+  const pick = at < rows ? at : rows * 2 - 2 - at;
+  if (i === HERO) return dot(-margin(m), rowY(pick), 0.36);
+  const n = i > HERO ? i - 1 : i;
+  if (n === 0) return { x: 0, y: rowY(pick), w: 2 * m.ex, h: 0.95, a: 0.07 };
+  if (n < 1 + rows * 4) {
+    const [row, piece] = [Math.floor((n - 1) / 4), (n - 1) % 4];
+    const lit = row === pick;
+    if (piece === 0) return dot(-margin(m), rowY(row), 0.2, lit ? 0 : 0.8);
+    if (piece === 3) return dot(margin(m), rowY(row), lit ? 0.3 : 0.2, 0.8);
+    const w = m.ex * (0.35 + noise(row * 5 + piece) * 0.35);
+    return { x: piece === 1 ? -m.ex + m.gutter + w / 2 : m.ex - m.gutter - w / 2, y: rowY(row), w, h: 0.2, a: lit ? 0.16 : 0.06 };
+  }
+  const [x, y] = outline(((n - 29) / 70 + time * 0.008) % 1, 2 * m.ex - 0.16, 2 * m.ey - 0.16);
+  return dot(x, y, 0.13, 0.55);
+};
+
+/** Gots: two lanes of evidence come down the sides and never meet. What counts reaches the coloured dot at the foot. */
+const funnel: Scene = (i, m) => {
+  const time = clock(m);
+  const foot = m.ey - 0.5;
+  if (i === HERO) return dot(0, foot, 0.62 + Math.sin(time * 2.1) * 0.06);
+  const n = i > HERO ? i - 1 : i;
+  const side = n % 2 ? 1 : -1;
+  const along = Math.floor(n / 2) / 50 + time * 0.035;
+  const p = along % 1;
+  const out = noise(n + 300) > 0.72 ? ease((p - 0.45) / 0.1) : 0;
+  const down = Math.min(1, p / 0.72);
+  const sway = Math.sin(p * 26 + side + time * 0.6) * m.gutter * 0.2;
+  const inward = ease((p - 0.7) / 0.28);
+  const x = side * (margin(m) + out * m.gutter * 1.2) * (1 - inward) + sway * (1 - inward);
+  const clear = Math.max(veil(x, m), 0.7 * ease((p - 0.74) / 0.05));
+  return dot(x, -m.ey + down * (foot + m.ey), side < 0 ? 0.22 : 0.15, clear * edges(p, 0.03) * (1 - out), Math.floor(along));
+};
+
+/** Writing: metro lines that follow the sides and change over at 45 degrees. */
+const tracks: Scene = (i, m) => {
+  const time = clock(m);
+  const side = margin(m);
+  const line = i % 3;
+  const down = line === 1 ? -1 : 1;
+  const along = Math.floor(i / 3) / 33.34 + time * (0.02 + line * 0.006);
+  const p = along % 1;
+  const y = (p * 2 - 1) * (m.ey + 0.3) * down;
+  // The first two lines swap sides, each at its own height. The third keeps to the right.
+  const cross = [-0.52, 0.4, 9][line] * m.ey;
+  const x = line === 2 ? side - m.gutter * 0.34 : Math.max(-side, Math.min(side, (y - cross) * (line ? -1 : 1)));
+  return dot(x, y, i === HERO ? 0.4 : [0.22, 0.17, 0.12][line], i === HERO ? 1 : veil(x, m) * edges(p, 0.03), Math.floor(along));
+};
+
+/** Career: a staircase from the first job at the bottom to today at the top, climbed again and again. */
+const stairs: Scene = (i, m) => {
+  const time = clock(m);
+  const side = margin(m);
+  const flights = 6;
+  // Each flight crosses the screen, then goes up its side.
+  const wide = 2 * side;
+  const tall = (2 * m.ey - 0.8) / flights;
+  const total = flights * (wide * 0.35 + tall);
+  const spot = (p: number) => {
+    const d = Math.min(p, 0.9999) * total;
+    const n = Math.floor(d / (wide * 0.35 + tall));
+    const rest = d - n * (wide * 0.35 + tall);
+    const flat = Math.min(1, rest / (wide * 0.35));
+    const turn = n % 2 ? -1 : 1;
+    return [turn * side * (flat * 2 - 1), m.ey - 0.4 - n * tall - Math.max(0, rest - wide * 0.35)];
+  };
+  if (i === HERO) {
+    const p = (time / 16) % 1;
+    const [x, y] = spot(p);
+    return dot(x, y, 0.38, edges(p, 0.02) * Math.max(0.45, veil(x, m)), Math.floor(time / 16));
+  }
+  const n = i > HERO ? i - 1 : i;
+  const [x, y] = spot((n + 0.5) / 99);
+  const pass = Math.exp(-(((n / 99 - ((time / 16) % 1)) * 16) ** 2));
+  return dot(x, y, 0.16 + 0.12 * pass, veil(x, m) + 0.1 * pass);
+};
+
+/** Reading: books in two tall piles, their spines showing at the sides. The coloured one is pulled out and put back. */
+const piles: Scene = (i, m) => {
+  const time = clock(m);
+  const side = i % 2 ? 1 : -1;
+  const row = Math.floor(i / 2);
+  const gap = (2 * m.ey) / 50;
+  const breathe = Math.sin(time * 0.7 - row * 0.32 + side) * 0.5 + 0.5;
+  const w = m.gutter * (0.35 + noise(i + 60) * 0.4 + breathe * 0.22);
+  const y = -m.ey + (row + 0.5) * gap;
+  if (i === HERO) {
+    const p = (time % 6) / 6;
+    const out = ease(p / 0.2) * (1 - ease((p - 0.65) / 0.2));
+    const long = m.gutter * (0.8 + out * 0.3);
+    return { x: side * (m.ex - long / 2), y, w: long, h: gap * 1.7, a: 1 };
+  }
+  return { x: side * (m.ex - w / 2), y, w, h: gap * 0.62, a: 0.2 + noise(i + 9) * 0.55 };
+};
+
+/** Contact: the filter coffee, small, at the foot of the screen, or in its corner on a phone on its side. */
+const cup: Scene = (i, m) => {
+  const s = filter(i, m);
+  const wide = m.ex > m.ey;
+  const k = wide ? 0.34 : 0.42;
+  return { ...s, x: (wide ? m.ex - 2 : 0) + s.x * k, y: m.ey - 1.75 + s.y * k, w: s.w * k, h: s.h * k };
+};
+
+export const scenes = { postcard, ripple, launcher, lanes, gather, filter, metro, shelf };
+export const behind: Record<string, Scene> = {
+  projects: orbits,
+  orlok: list,
+  gots: funnel,
+  writing: tracks,
+  career: stairs,
+  reading: piles,
+  contact: cup,
+};

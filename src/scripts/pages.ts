@@ -10,10 +10,14 @@ const sections = [...text.querySelectorAll<HTMLElement>('section')];
 
 /** Things that stay together on a page */
 type Unit = HTMLElement[];
-const top = (u: Unit) => u[0].getBoundingClientRect().top;
-const bottom = (u: Unit) => u.at(-1)!.getBoundingClientRect().bottom;
+const top = (u: Unit) => Math.min(...u.map((el) => el.getBoundingClientRect().top));
+const bottom = (u: Unit) => Math.max(...u.map((el) => el.getBoundingClientRect().bottom));
 
 const PAD = 22;
+/** On phones, room left over on a page goes to the dots: a band above the text, then one below it on the next page */
+const BAND = { least: 120, most: 250, gap: 14 };
+const stage = document.querySelector<HTMLElement>('.stage')!;
+let bands: HTMLElement[] = [];
 let shifted: HTMLElement[] = [];
 let measured = '';
 
@@ -43,9 +47,23 @@ function fill(units: Unit[], room: number) {
   return pages;
 }
 
+/** Sizes a project's demo so that it shares one page with its text. The text gives up a paragraph if that leaves the demo too small. */
+function fit(section: HTMLElement, room: number) {
+  const [words, demo] = section.children as HTMLCollectionOf<HTMLElement>;
+  const left = () => {
+    const beside = demo.offsetTop < words.offsetTop + words.offsetHeight;
+    return room - (beside ? 0 : words.offsetHeight + parseFloat(getComputedStyle(demo).marginTop));
+  };
+  section.classList.remove('brief');
+  section.classList.toggle('brief', left() < 400);
+  demo.style.setProperty('--high', `${Math.floor(left())}px`);
+}
+
 function clear() {
   root.classList.remove('paged');
   document.querySelectorAll('.stop').forEach((s) => s.remove());
+  bands.forEach((b) => b.remove());
+  bands = [];
   shifted.forEach((el) => (el.style.translate = ''));
   shifted = [];
   sections.forEach((s) => (s.style.height = ''));
@@ -68,8 +86,9 @@ export function paginate(force = false) {
   root.classList.add('paged');
 
   const room = height - PAD * 2;
+  sections.forEach((s) => 'whole' in s.dataset && fit(s, room));
   const plan = sections.map((section) => {
-    const units = split(section, room);
+    const units = 'whole' in section.dataset ? [[...section.children] as Unit] : split(section, room);
     const pages = fill(units, room);
     // Share a list out evenly, rather than leaving one item on the last page
     let even = pages;
@@ -84,17 +103,31 @@ export function paginate(force = false) {
   if (height < 200 || plan.some(tall)) return clear();
 
   // Measure everything before moving anything
+  let count = 0;
   const moves = plan.flatMap(({ section, pages, from }) =>
     pages.map((page, n) => {
       const start = top(page[0]);
-      const lead = (height - (bottom(page.at(-1)!) - start)) / 2;
-      return { section, n, els: page.flat(), by: n * height + lead - (start - from) };
+      const free = height - (bottom(page.at(-1)!) - start);
+      const size = Math.min(BAND.most, free - PAD * 2 - BAND.gap);
+      const band = !stage.clientHeight && size >= BAND.least && { size, above: count++ % 2 === 0 };
+      const taken = band ? band.size + BAND.gap : 0;
+      const edge = (free - taken) / 2;
+      const lead = edge + (band && band.above ? taken : 0);
+      const at = n * height + (band && band.above ? edge : height - edge - size);
+      return { section, n, els: page.flat(), by: n * height + lead - (start - from), band, at };
     }),
   );
-  for (const { section, n, els, by } of moves) {
+  for (const { section, n, els, by, band, at } of moves) {
     els.forEach((el) => (el.style.translate = `0 ${by}px`));
     shifted.push(...els);
     addStop(section, n * height);
+    if (!band) continue;
+    const el = document.createElement('i');
+    el.className = 'band';
+    el.dataset.page = `${n}`;
+    el.style.cssText = `top: ${at}px; height: ${band.size}px`;
+    section.append(el);
+    bands.push(el);
   }
   plan.forEach(({ section, pages }) => (section.style.height = `${pages.length * height}px`));
   const intro = document.querySelector<HTMLElement>('#intro')!;
@@ -102,6 +135,13 @@ export function paginate(force = false) {
   addStop(intro, height);
 
   if (place >= 0) scrollTo({ top: stops()[Math.min(place, stops().length - 1)], behavior: 'instant' });
+}
+
+/** The room for the dots on the page of this section that is in view, if it has any */
+export function bandOf(section: HTMLElement) {
+  const height = postcard.offsetHeight;
+  const page = Math.max(0, Math.round((innerHeight - height - section.getBoundingClientRect().top) / height));
+  return bands.find((b) => b.parentElement === section && b.dataset.page === `${page}`) ?? null;
 }
 
 /** Where scrolling comes to rest */

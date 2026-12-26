@@ -1,5 +1,5 @@
 import { flip, show } from '../motion/stage';
-import { go } from './pages';
+import { bandOf, go } from './pages';
 
 const intro = document.querySelector<HTMLElement>('#intro')!;
 const sections = [...document.querySelectorAll<HTMLElement>('main section')];
@@ -14,7 +14,7 @@ function mark() {
   flip(turned());
   const end = scrollY >= document.documentElement.scrollHeight - innerHeight - 2;
   const current = end ? sections.at(-1)! : (sections.findLast((s) => s.getBoundingClientRect().top < innerHeight * 0.62) ?? intro);
-  show(current.id);
+  show(current.id, bandOf(current));
   const tab = current.dataset.tab ?? current.id;
   links.forEach((a) => (a.hash === `#${tab}` ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
 }
