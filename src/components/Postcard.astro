@@ -21,7 +21,7 @@ const cards = [
 <div class="postcard">
   <div class="hold">
     <div class="card">
-      <div class="face front">
+      <div class="face front" data-sound="swipe">
         {
           cards.map((c) => (
             <svg
@@ -79,7 +79,18 @@ const cards = [
       </div>
     </div>
   </div>
-  <button class="turn" type="button"><span>Turn it over</span><span>See what I’ve built</span></button>
+  <div class="turns">
+    <button class="turn loud" type="button" data-sound="none" data-plays="swipe">
+      <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 6.75v4.5h2.75L8.75 15V3l-4 3.75z" fill="currentColor"></path>
+        <path d="M11.75 6.5a3.5 3.5 0 0 1 0 5M14 4.25a6.7 6.7 0 0 1 0 9.5"></path>
+      </svg>
+      Turn it over with sound
+    </button>
+    <button class="turn" type="button" data-sound="swipe">
+      <span class="silent">No sound<span class="hidden">, turn it over</span></span><span class="over">Turn it over</span><span class="on">See what I’ve built</span>
+    </button>
+  </div>
 </div>
 
 <style>
@@ -238,18 +249,51 @@ const cards = [
     color: var(--soft);
     font: inherit;
     font-size: 15px;
+    white-space: nowrap;
     cursor: pointer;
   }
   .turn:hover {
     color: var(--ink);
   }
-  :global(html:not(.moving)) .turn,
-  .turn span:last-child,
-  :global(.turned) .turn span:first-child {
+  .turns {
+    display: flex;
+    justify-content: center;
+  }
+  /* The first visit is silent. The front of the card offers to turn the sounds on. */
+  .loud {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .turns svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+  .hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :global(html:not(.moving)) .turns,
+  :global(.sounds) .loud,
+  :global(.turned) .loud,
+  :global(.sounds) .silent,
+  :global(.turned) .silent,
+  :global(html:not(.sounds)) .over,
+  :global(.turned) .over,
+  :global(html:not(.turned)) .on {
     display: none;
   }
-  :global(.turned) .turn span:last-child {
-    display: inline;
+  @media (max-width: 400px) {
+    .turn {
+      padding: 0 10px;
+    }
   }
 
   /* A phone on its side */

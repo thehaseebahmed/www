@@ -7,11 +7,13 @@ const links = [...document.querySelectorAll<HTMLAnchorElement>('.top nav a')];
 
 // The postcard turns a little after leaving one side, so it is under way while the page still moves.
 let back = false;
+const turn = intro.querySelector<HTMLElement>('.turn:not(.loud)')!;
 const turned = () => (back = scrollY > innerHeight * (back ? 0.75 : 0.16));
 
 // The section being read sets the scene for the dots and is marked in the header.
 function mark() {
   flip(turned());
+  turn.dataset.sound = back ? 'open' : 'swipe';
   const end = scrollY >= document.documentElement.scrollHeight - innerHeight - 2;
   const current = end ? sections.at(-1)! : (sections.findLast((s) => s.getBoundingClientRect().top < innerHeight * 0.62) ?? intro);
   show(current.id, bandOf(current));
@@ -21,7 +23,12 @@ function mark() {
 addEventListener('scroll', mark, { passive: true });
 new ResizeObserver(mark).observe(document.body);
 
-intro.querySelector('.turn')!.addEventListener('click', () => go(1));
+turn.addEventListener('click', () => go(1));
+intro.querySelector('.loud')!.addEventListener('click', () => {
+  go(1);
+  // This button has gone, so the keyboard goes on from the other one.
+  turn.focus({ preventScroll: true });
+});
 intro.querySelector('.front')!.addEventListener('click', () => go(1));
 // Tabbing to a link on the back shows the back.
 intro.querySelector('.back')!.addEventListener('focusin', () => !back && go(1));

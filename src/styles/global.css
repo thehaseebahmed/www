@@ -257,18 +257,27 @@ h3 a {
 .top .hello {
   margin-left: 26px;
 }
+.mute,
 .theme {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin: 0 -13px 0 12px;
+  margin-right: -13px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--soft);
   cursor: pointer;
 }
+.mute {
+  margin: 0 0 0 12px;
+}
+.mute[aria-pressed='true'] .off,
+.mute[aria-pressed='false'] .on {
+  display: none;
+}
+.mute:hover,
 .theme:hover {
   color: var(--ink);
 }
@@ -332,8 +341,13 @@ h3 a {
     gap: 4px;
     margin: 0;
   }
+  .mute {
+    width: 36px;
+    margin-left: 4px;
+  }
   .theme {
-    margin-left: 6px;
+    width: 36px;
+    margin-right: -9px;
   }
 }
 
