@@ -1,0 +1,11 @@
+[
+  { "title": "Anxious People", "author": "Fredrik Backman", "href": "https://hardcover.app/books/anxious-people", "reading": true },
+  { "title": "Vibe Coding", "author": "Gene Kim and Steve Yegge", "reading": false },
+  { "title": "The Forty Rules of Love", "author": "Elif Shafak", "reading": false },
+  { "title": "Born a Crime", "author": "Trevor Noah", "reading": false },
+  { "title": "The Culture Map", "author": "Erin Meyer", "reading": false },
+  { "title": "The Vegetarian", "author": "Han Kang", "reading": false },
+  { "title": "Becoming Steve Jobs", "author": "Brent Schlender and Rick Tetzeli", "reading": false },
+  { "title": "Furiously Happy", "author": "Jenny Lawson", "reading": false },
+  { "title": "The Subtle Art of Not Giving a F*ck", "author": "Mark Manson", "reading": false }
+]

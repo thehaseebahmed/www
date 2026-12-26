@@ -1,0 +1,178 @@
+---
+import Postcard from '../components/Postcard.astro';
+import Base from '../layouts/Base.astro';
+import gotsCode from '../assets/gots-code.webp';
+import gotsResearch from '../assets/gots-research.webp';
+import orlokDark from '../assets/orlok-dark.webp';
+import orlokLight from '../assets/orlok-light.webp';
+import { career, links, popular, projects, startHere, unlisted } from '../data/site';
+import { getPosts } from '../lib/posts';
+import { getBooks } from '../lib/reads';
+
+const [posts, books] = await Promise.all([getPosts(), getBooks()]);
+const feed = posts.filter((p) => !unlisted.includes(p.url)).slice(0, 6);
+const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const jobs = career.map(({ org, from, to }) => ({ org, from, to }));
+
+const [orlok, gots] = projects.map((p) => `https://github.com/${p.repo}`);
+const now = books.find((b) => b.reading);
+const finished = books.filter((b) => !b.reading);
+---
+
+<Base>
+  <canvas class="dots" aria-hidden="true" data-jobs={JSON.stringify(jobs)}></canvas>
+
+  <main id="main">
+    <section id="intro">
+      <Postcard />
+    </section>
+
+    <div class="story">
+      <div class="stage" aria-hidden="true"></div>
+      <div class="text">
+        <section id="projects">
+          <div>
+            <h2>Projects</h2>
+            <p>Things I’ve built, mostly for AI agents. The code is all on <a href={links.github}>GitHub</a> if you want a look.</p>
+          </div>
+          <ul class="list">
+            {
+              projects.map((p) => (
+                <li>
+                  <h3><a href={`https://github.com/${p.repo}`}>{p.name}</a></h3>
+                  <span class="kind">{p.kind}</span>
+                  <p>{p.text}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section id="orlok" data-tab="projects">
+          <div>
+            <h2>Orlok</h2>
+            <p>
+              I’m writing this launcher in <a href="https://blood-lang.org">Blood</a>, a
+              language so new that I had to <a href={`${orlok}/blob/main/docs/feasibility.md`}>check it could carry one</a> first. It’s a port of{' '}
+              <a href="https://github.com/abue-ammar/tinycast">Tinycast</a>.
+            </p>
+            <p class="links"><a href="https://orlok.dev">orlok.dev</a> <a href={orlok}>GitHub</a></p>
+          </div>
+          <a class="shot orlok" href="https://orlok.dev">
+            <img class="on-light" src={orlokLight.src} width="960" height="608" loading="lazy" alt="Orlok open, with favourite apps and suggested commands" />
+            <img class="on-dark" src={orlokDark.src} width="960" height="608" loading="lazy" alt="Orlok open, with favourite apps and suggested commands" />
+          </a>
+        </section>
+
+        <section id="gots" data-tab="projects">
+          <div>
+            <h2>Gots</h2>
+            <p>
+              Ask from your phone, close it, and come back to a pull request. The agents run on your own computer.
+            </p>
+            <p>
+              Give it a claim to check, and one agent looks for proof while another looks for the opposite. Then{' '}
+              <a href={`${gots}/blob/main/docs/adr/0143-a-claim-is-read-in-two-blind-lanes-and-labelled-by-code.md`}>plain code decides</a>,
+              not a model.
+            </p>
+            <p class="links"><a href="https://hermesgots.dev">hermesgots.dev</a> <a href={gots}>GitHub</a></p>
+          </div>
+          <div class="pair">
+            <a class="shot" href="https://hermesgots.dev">
+              <img src={gotsCode.src} width="488" height="540" loading="lazy" alt="Coding sessions in Gots. One asks to run a command, another has a plan ready for review" />
+            </a>
+            <a class="shot" href="https://hermesgots.dev">
+              <img src={gotsResearch.src} width="488" height="540" loading="lazy" alt="A Gots research guide on how transformers work, with 22 sources and 61 claims" />
+            </a>
+          </div>
+        </section>
+
+        <section id="writing">
+          <div>
+            <h2>Zest, my blog</h2>
+            <p>I write about agents, Linux and Apple. There’s also one complaint about the Paris metro.</p>
+            <p>New here? <a href={startHere}>This one</a> is a good place to start.</p>
+            <p class="links"><a href={links.blog}>All posts</a> <a href={links.rss}>RSS</a></p>
+          </div>
+          <ul class="list posts">
+            {
+              feed.map((p) => (
+                <li>
+                  <h3><a href={p.url}>{p.title}</a></h3>
+                  {p.text && <p>{p.text}</p>}
+                  <p class="meta">
+                    <time datetime={p.date}>{day.format(new Date(p.date))}</time>
+                    {p.url === startHere ? <span>Start here</span> : popular.includes(p.url) && <span>Popular</span>}
+                  </p>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section id="career">
+          <div>
+            <h2>Day jobs</h2>
+            <p>What I’ve done for work so far. The long version is on <a href={links.linkedin}>LinkedIn</a>.</p>
+          </div>
+          {
+            career.map((c) => (
+              <div>
+                <h3>{c.href ? <a href={c.href}>{c.org}</a> : c.org}</h3>
+                <p class="meta">
+                  {c.role}, {c.years}
+                </p>
+                <p>{c.text}</p>
+              </div>
+            ))
+          }
+        </section>
+
+        <section id="reading">
+          <div>
+            <h2>What I’m reading</h2>
+            {
+              now && (
+                <p>
+                  Right now, {now.href ? <a href={now.href}>{now.title}</a> : now.title} by {now.author}. Tell me what to read next.
+                </p>
+              )
+            }
+            <p>
+              These are the ones I finished{finished.some((b) => b.title === 'Vibe Coding') && '. Yes, one of them is called Vibe Coding'}.
+            </p>
+          </div>
+          <ul class="list books">
+            {
+              finished.map((b) => (
+                <li>
+                  <h3>{b.href ? <a href={b.href}>{b.title}</a> : b.title}</h3>
+                  <p class="meta">{b.author}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section id="contact">
+          <div>
+            <h2>Say hello</h2>
+            <p>
+              If you’re building something with agents, or you disagree with one of my posts, I’d like to hear about it. And if
+              you know where to get good filter coffee in your city, tell me that too. <a href={links.linkedin}>LinkedIn</a> is the best place to reach me.
+            </p>
+            <p class="meta">
+              <a href={links.github}>GitHub</a>
+              <a href={links.blog}>Substack</a>
+              © {new Date().getFullYear()} Haseeb Ahmed
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import '../scripts/page';
+</script>

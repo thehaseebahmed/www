@@ -1,0 +1,306 @@
+---
+import '@fontsource/reenie-beanie/latin-400.css';
+import { links, startHere } from '../data/site';
+
+const windows = [0, 1, 2].flatMap((row) => [0, 1].map((col) => [col, row]));
+const houses = [
+  { x: 292, y: 118, w: 40, top: 'M0 0 L8 0 L8 -12 L14 -12 L14 -22 L26 -22 L26 -12 L32 -12 L32 0 L40 0', tone: 'mid' },
+  { x: 332, y: 100, w: 42, top: 'M0 0 L21 -28 L42 0', tone: 'dark' },
+  { x: 374, y: 126, w: 38, top: 'M0 0 C6 -4 8 -20 19 -24 C30 -20 32 -4 38 0', tone: 'light' },
+  { x: 412, y: 108, w: 42, top: 'M0 0 L10 0 L10 -18 L32 -18 L32 0 L42 0', tone: 'mid' },
+];
+
+// Screens that are taller than wide get an upright card. The route, the stars and the water on
+// both are drawn by the hundred dots, from the same measurements in src/motion/scenes.ts.
+const cards = [
+  { kind: 'wide', box: '0 0 480 300', pakistan: [0, 0], amsterdam: [0, 0], names: [[24, 258], [456, 263]] },
+  { kind: 'tall', box: '0 0 300 450', pakistan: [-4, -16], amsterdam: [-178, 160], names: [[20, 226], [276, 428]] },
+];
+---
+
+<div class="postcard">
+  <div class="hold">
+    <div class="card">
+      <div class="face front">
+        {
+          cards.map((c) => (
+            <svg
+              class={c.kind}
+              viewBox={c.box}
+              role="img"
+              aria-label="A postcard. Mountains in Pakistan, canal houses in Amsterdam, and a dotted line between them"
+            >
+              <g transform={`translate(${c.pakistan})`}>
+                <path class="light" d="M20 212 L92 92 L132 156 L160 118 L222 212Z" />
+                <path class="mid" d="M58 212 L128 74 L206 212Z" />
+                <path class="snow" d="M128 74 L148 110 L138 104 L129 118 L119 105 L109 111Z" />
+                <path class="ink" d="M58 54 A17 17 0 1 0 72 82 A21 21 0 0 1 58 54Z" />
+                <path class="ground" d="M20 212 H222" />
+              </g>
+              <g transform={`translate(${c.amsterdam})`}>
+                {houses.map((h) => (
+                  <g transform={`translate(${h.x} ${h.y})`}>
+                    <path class={h.tone} d={`${h.top} V${212 - h.y} H0Z`} />
+                    {windows.map(([col, row]) => (
+                      <rect class="paper" x={h.w / 2 - 12 + col * 15} y={12 + row * 22} width="9" height="13" />
+                    ))}
+                  </g>
+                ))}
+                <path class="ground" d="M284 212 H460" />
+              </g>
+              <text x={c.names[0][0]} y={c.names[0][1]}>Pakistan</text>
+              <text class="clock" data-zone="Asia/Karachi" x={c.names[0][0]} y={c.names[0][1] + 20} />
+              <text x={c.names[1][0]} y={c.names[1][1]} text-anchor="end">Amsterdam</text>
+              <text class="clock" data-zone="Europe/Amsterdam" x={c.names[1][0]} y={c.names[1][1] + 19} text-anchor="end" />
+            </svg>
+          ))
+        }
+      </div>
+
+      <div class="face back">
+        <div class="note">
+          <h1>Hi, I’m Haseeb.</h1>
+          <p>
+            I’m from Pakistan and I live in Amsterdam. I made my first website in fifth grade. Now I build AI tools at{' '}
+            <a href="https://lobsterink.com/">Lobster Ink</a>, and my own apps at home.
+          </p>
+          <p>
+            I never enjoyed vibe coding. Cleaning up after the model took longer than writing the code myself. Then the models
+            got better, and so did I. If you’ve been there too, <a href={startHere}>start with this post</a>.
+          </p>
+          <p>P.S. Where should I drink filter coffee in your city?</p>
+        </div>
+        <div class="stamp" aria-hidden="true"></div>
+        <ul class="address">
+          <li><a href={links.blog}>Blog</a></li>
+          <li><a href={links.github}>GitHub</a></li>
+          <li><a href={links.linkedin}>LinkedIn</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <button class="turn" type="button"><span>Turn it over</span><span>See what I’ve built</span></button>
+</div>
+
+<style>
+  .postcard {
+    --paper: #f7f3ea;
+    --pen: #23262b;
+    /* The biggest 8 by 5 card that leaves room for the header and the button */
+    --w: min(100vw - 2 * var(--gutter), 1200px, (100svh - var(--top) - 104px) * 1.6);
+    --ratio: 8 / 5;
+    position: sticky;
+    top: var(--top);
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    height: calc(100svh - var(--top));
+  }
+  .hold {
+    width: var(--w);
+    aspect-ratio: var(--ratio);
+    perspective: 2600px;
+  }
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--pen);
+    box-shadow:
+      0 0 0 1px rgb(35 38 43 / 0.12),
+      0 24px 48px -24px rgb(0 0 0 / 0.4);
+    backface-visibility: hidden;
+  }
+  .front {
+    transform: rotateY(180deg);
+    cursor: pointer;
+  }
+  /* Until the script runs, or without it, the introduction is what shows. */
+  :global(.moving) .front {
+    transform: none;
+  }
+  :global(.moving) .back {
+    transform: rotateY(180deg);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .tall {
+    display: none;
+  }
+  .ink,
+  .dark {
+    fill: var(--pen);
+  }
+  .mid {
+    fill: #7d828a;
+  }
+  .light {
+    fill: #c3c5c6;
+  }
+  .paper {
+    fill: var(--paper);
+  }
+  .snow {
+    fill: var(--paper);
+    stroke: #7d828a;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .ground {
+    fill: none;
+    stroke: var(--pen);
+    stroke-width: 1.5;
+  }
+  text {
+    fill: var(--pen);
+    font-family: 'Reenie Beanie', cursive;
+    font-size: 30px;
+  }
+  .clock {
+    font-size: 23px;
+  }
+
+  .back {
+    container-type: size;
+    font-family: 'Reenie Beanie', cursive;
+  }
+  .note,
+  .stamp,
+  .address {
+    position: absolute;
+  }
+  .note {
+    inset: 7cqh 32cqw 5cqh 5cqw;
+    padding-right: 3cqw;
+    border-right: 1px solid rgb(35 38 43 / 0.25);
+  }
+  h1 {
+    font-size: 8cqw;
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: 0;
+  }
+  p {
+    margin: 2.4cqh 0 0;
+    color: inherit;
+    font-size: 3.55cqw;
+    line-height: 1.08;
+    text-wrap: pretty;
+  }
+  a {
+    color: inherit;
+  }
+  .stamp {
+    top: 8cqh;
+    right: 5cqw;
+    width: 15cqw;
+    aspect-ratio: 1;
+    outline: 1.5px dashed rgb(35 38 43 / 0.7);
+    outline-offset: 1cqw;
+  }
+  .address {
+    right: 5cqw;
+    bottom: 8cqh;
+    width: 23cqw;
+    font-size: 3.6cqw;
+    line-height: 1;
+  }
+  .address li {
+    border-bottom: 1px solid rgb(35 38 43 / 0.35);
+    color: inherit;
+  }
+  .address a {
+    display: block;
+    padding: 1.7cqh 0 0.6cqh;
+    text-decoration: none;
+  }
+  .address a:hover {
+    color: #c9330b;
+  }
+
+  .turn {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    background: none;
+    color: var(--soft);
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .turn:hover {
+    color: var(--ink);
+  }
+  :global(html:not(.moving)) .turn,
+  .turn span:last-child,
+  :global(.turned) .turn span:first-child {
+    display: none;
+  }
+  :global(.turned) .turn span:last-child {
+    display: inline;
+  }
+
+  /* A phone on its side */
+  @media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+    .postcard {
+      --w: min(100vw - 2 * var(--gutter), (100svh - var(--top) - 56px) * 1.6);
+      gap: 0;
+    }
+  }
+
+  @media (max-aspect-ratio: 1/1) {
+    .postcard {
+      --w: min(100vw - 40px, 620px, (100svh - var(--top) - 84px) / 1.5);
+      --ratio: 2 / 3;
+      gap: 6px;
+    }
+    .wide {
+      display: none;
+    }
+    .tall {
+      display: block;
+    }
+    .note {
+      inset: 5cqh 6cqw auto;
+      padding: 0;
+      border: 0;
+    }
+    h1 {
+      width: 58cqw;
+      min-height: 25cqw;
+      font-size: 15cqw;
+      line-height: 0.82;
+    }
+    p {
+      margin-top: 2cqh;
+      font-size: 6.5cqw;
+      line-height: 1;
+    }
+    .stamp {
+      top: 5cqh;
+      right: 7cqw;
+      width: 22cqw;
+    }
+    .address {
+      right: 6cqw;
+      bottom: 3cqh;
+      left: 6cqw;
+      display: flex;
+      justify-content: space-between;
+      width: auto;
+      font-size: 7cqw;
+    }
+  }
+</style>
