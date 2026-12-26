@@ -1,0 +1,24 @@
+Copyright (c) 2026 Haseeb Ahmed. All rights reserved.
+
+This repository is public so that people can read it and so that GitHub Pages
+can serve the website. It is not open source, and no license is granted.
+
+Without written permission from Haseeb Ahmed, you may not copy, modify, publish,
+distribute, sell or reuse any part of it, or make works based on it. This covers
+the source code, the design, the illustrations and animations, and the text.
+
+You may view it, and you may fork it on GitHub as far as GitHub's Terms of
+Service allow. Rights the law gives you, such as quotation and fair use, are not
+affected. Linking to the website is always welcome.
+
+Not covered by this notice, and under their own terms:
+
+- Packages listed in package.json, including Astro and React (MIT), Lucide (ISC),
+  and the fonts Instrument Sans, Reenie Beanie, Figtree and JetBrains Mono (SIL
+  Open Font License 1.1).
+- The animated demos in src/shows. src/shows/orlok comes from Orlok
+  (https://github.com/thehaseebahmed/laughing-octo-waffle, AGPL-3.0-or-later),
+  src/shows/gots from Gots (https://github.com/gotsfather/hermesgots, MIT) and
+  src/shows/stageshow is the Stageshow kit by Benji Taylor (MIT). The MIT
+  licenses are in their folders.
+- Names, logos, book titles and trademarks, which belong to their owners.

@@ -1,0 +1,473 @@
+/* A postcard, then one plain page with one hundred dots beside the text. One of them is orange. */
+
+/* Registered as colours so the whole page, dots included, fades between light and dark. */
+@property --bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff;
+}
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #111214;
+}
+@property --soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #62666d;
+}
+@property --line {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #d5d7db;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #fff;
+  --ink: #111214;
+  --soft: #62666d;
+  --line: #d5d7db;
+  --accent: #ff4a1c;
+  --gutter: 24px;
+  --top: 56px;
+}
+
+/* The class is set in Base.astro, from the visitor's choice or their system setting. */
+:root.dark {
+  color-scheme: dark;
+  --bg: #111214;
+  --ink: #ececee;
+  --soft: #a0a4ab;
+  --line: #3b3e44;
+}
+
+/* The shows (src/shows) bring styles of their own. */
+:where(*:not(.ss-stage, .ss-stage *)) {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16.5px/1.55 'Instrument Sans Variable', 'Helvetica Neue', Arial, sans-serif;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 550;
+  text-wrap: balance;
+  outline: none;
+}
+h1 {
+  font-size: clamp(46px, 12.5vw, 84px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+h2 {
+  font-size: 30px;
+  line-height: 1.12;
+  letter-spacing: -0.032em;
+}
+h3 {
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+
+:is(p, li):where(:not(.ss-stage *)) {
+  color: var(--soft);
+  text-wrap: pretty;
+}
+h1 + p,
+h2 + p,
+p + p {
+  margin-top: 12px;
+}
+h3 + p,
+h3 + ul,
+.meta + p {
+  margin-top: 6px;
+}
+.meta {
+  font-size: 15px;
+}
+.links {
+  display: flex;
+  gap: 18px;
+  font-size: 15px;
+}
+
+/* Projects, posts and books, in ruled rows */
+.list {
+  display: grid;
+  margin-top: 28px;
+}
+.list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  gap: 2px 16px;
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+.list p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.list h3 {
+  color: var(--ink);
+}
+.kind {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.posts h3 {
+  grid-column: 1 / -1;
+}
+.posts .meta {
+  font-size: 14px;
+}
+.posts .meta span {
+  color: var(--ink);
+}
+.posts .meta span::before {
+  content: '·';
+  margin: 0 6px;
+}
+
+/* The animated demos of Orlok and Gots. Each keeps its shape from the start, so nothing moves when it loads. */
+.show {
+  overflow: hidden;
+  margin: 24px 0 0;
+  container-type: inline-size;
+}
+.show.orlok {
+  width: min(100%, var(--high, 600px) * 1.6);
+  aspect-ratio: 960 / 600;
+  border-radius: 14px;
+  background: #1b1416;
+}
+.show.gots {
+  width: min(100%, 358px, var(--high, 640px) * 358 / 640);
+  aspect-ratio: 358 / 640;
+  margin-inline: auto;
+  /* Its shadows run past the sides, and the phone past the foot */
+  mask:
+    linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent),
+    linear-gradient(#000 90%, transparent);
+  mask-composite: intersect;
+}
+.brief .more {
+  display: none;
+}
+
+.meta a {
+  margin-right: 14px;
+}
+
+a {
+  color: var(--ink);
+  text-decoration-color: color-mix(in srgb, var(--soft) 50%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.2s;
+}
+a:hover {
+  text-decoration-color: var(--accent);
+}
+h3 a {
+  text-decoration-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.skip {
+  position: absolute;
+  z-index: 4;
+  left: 12px;
+  top: -80px;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--bg);
+}
+.skip:focus {
+  top: 8px;
+}
+
+/* Header */
+
+.top {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: var(--top);
+  padding-inline: var(--gutter);
+  background: var(--bg);
+  font-size: 15px;
+}
+.top a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--soft);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.top a:hover,
+.top a[aria-current],
+.top .home {
+  color: var(--ink);
+}
+.top .home {
+  font-weight: 600;
+}
+.top nav {
+  display: flex;
+  gap: 26px;
+  margin-left: auto;
+}
+.top .hello {
+  margin-left: 26px;
+}
+.mute,
+.theme {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -13px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  cursor: pointer;
+}
+.mute {
+  margin: 0 0 0 12px;
+}
+.mute[aria-pressed='true'] .off,
+.mute[aria-pressed='false'] .on {
+  display: none;
+}
+.mute:hover,
+.theme:hover {
+  color: var(--ink);
+}
+.dark .theme svg {
+  transform: rotate(180deg);
+}
+
+.lost {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 18vh var(--gutter);
+}
+
+/* The dots are drawn over the whole window, in whichever box is on: the postcard, its stamp or the stage. */
+
+.dots {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+}
+#intro {
+  height: calc(200svh - 2 * var(--top));
+}
+
+/* Phones: there is no stage. The dots play in the room a page has left, or else behind the text and
+   along the sides of the screen. */
+
+.dots.behind {
+  z-index: -1;
+}
+.stage {
+  display: none;
+}
+.text {
+  padding: 32px var(--gutter) 0;
+}
+.text section {
+  scroll-margin-top: calc(var(--top) + 28px);
+  padding-bottom: 15svh;
+}
+.text section > * + div {
+  margin-top: 40px;
+}
+.text #contact {
+  min-height: calc(100svh - var(--top));
+  padding-bottom: 40px;
+}
+
+@media (max-width: 767px) {
+  .top .home,
+  .top .hello {
+    display: none;
+  }
+  .top nav {
+    flex: 1;
+    justify-content: space-between;
+    gap: 4px;
+    margin: 0;
+  }
+  .mute {
+    width: 36px;
+    margin-left: 4px;
+  }
+  .theme {
+    width: 36px;
+    margin-right: -9px;
+  }
+}
+
+/* Tablets and up: the text goes down the left, the stage stays on the right. */
+
+@media (min-width: 768px) and (min-height: 501px) {
+  :root {
+    --gutter: clamp(32px, 5vw, 80px);
+  }
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 11fr) minmax(0, 12fr);
+    gap: clamp(28px, 5vw, 88px);
+    max-width: 1440px;
+    margin: auto;
+    padding-inline: var(--gutter);
+  }
+  .stage {
+    display: block;
+    position: sticky;
+    top: var(--top);
+    order: 2;
+    height: calc(100svh - var(--top));
+  }
+  .text {
+    padding: 0;
+  }
+  .text section {
+    scroll-margin-top: 0;
+    padding-block: 17svh;
+  }
+  .text #contact {
+    display: grid;
+    align-content: center;
+    min-height: calc(100svh - var(--top));
+    padding-block: 0;
+  }
+  h2 {
+    font-size: clamp(32px, 3.6vw, 46px);
+    letter-spacing: -0.04em;
+  }
+}
+
+/* One screen at a time. src/scripts/pages.ts lays the sections out and adds the stops. */
+
+.paged {
+  scroll-snap-type: y mandatory;
+}
+.paged :is(#intro, .text section) {
+  position: relative;
+}
+.paged .text {
+  padding-block: 0;
+}
+.paged .text section,
+.paged .text #contact {
+  display: block;
+  align-content: normal;
+  min-height: 0;
+  padding-block: 0;
+  scroll-margin-top: var(--top);
+}
+.band {
+  position: absolute;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+}
+.stop {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  scroll-margin-top: var(--top);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+/* Phones on their side: a project's text goes beside its demo. */
+@media (min-width: 560px) and (max-height: 500px) {
+  .paged .text [data-whole] {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    align-content: start;
+    gap: 32px;
+  }
+  .paged [data-whole] .show {
+    margin: 0;
+  }
+  .paged .show.orlok {
+    width: min(50vw, var(--high) * 1.6);
+  }
+  .paged .show.gots {
+    width: calc(var(--high) * 358 / 640);
+  }
+}
+/* When a phone's address bar slides away, the next page must not show under this one. */
+.paged body {
+  padding-bottom: calc(100lvh - 100svh);
+}
+.paged body::after {
+  content: '';
+  position: fixed;
+  z-index: 1;
+  top: 100svh;
+  right: 0;
+  left: 0;
+  height: calc(100lvh - 100svh);
+  background: var(--bg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+    transition:
+      --bg 0.35s,
+      --ink 0.35s,
+      --soft 0.35s,
+      --line 0.35s;
+  }
+  .theme svg {
+    transition: transform 0.5s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+}
