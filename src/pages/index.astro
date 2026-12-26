@@ -1,13 +1,12 @@
 ---
 import Postcard from '../components/Postcard.astro';
+import Show from '../components/Show.astro';
 import Base from '../layouts/Base.astro';
-import gotsCode from '../assets/gots-code.webp';
-import gotsResearch from '../assets/gots-research.webp';
-import orlokDark from '../assets/orlok-dark.webp';
-import orlokLight from '../assets/orlok-light.webp';
 import { career, links, popular, projects, startHere, unlisted } from '../data/site';
 import { getPosts } from '../lib/posts';
 import { getBooks } from '../lib/reads';
+import GotsHero from '../shows/gots/GotsHero';
+import LauncherDemo from '../shows/orlok/LauncherDemo';
 
 const [posts, books] = await Promise.all([getPosts(), getBooks()]);
 const feed = posts.filter((p) => !unlisted.includes(p.url)).slice(0, 6);
@@ -58,10 +57,9 @@ const finished = books.filter((b) => !b.reading);
             </p>
             <p class="links"><a href="https://orlok.dev">orlok.dev</a> <a href={orlok}>GitHub</a></p>
           </div>
-          <a class="shot orlok" href="https://orlok.dev">
-            <img class="on-light" src={orlokLight.src} width="960" height="608" loading="lazy" alt="Orlok open, with favourite apps and suggested commands" />
-            <img class="on-dark" src={orlokDark.src} width="960" height="608" loading="lazy" alt="Orlok open, with favourite apps and suggested commands" />
-          </a>
+          <Show class="orlok" label="Orlok opens an app, searches the web, works out a discount and a sum in euros, and finds something in the clipboard history.">
+            <LauncherDemo client:visible={{ rootMargin: '600px' }} />
+          </Show>
         </section>
 
         <section id="gots" data-tab="projects">
@@ -77,14 +75,9 @@ const finished = books.filter((b) => !b.reading);
             </p>
             <p class="links"><a href="https://hermesgots.dev">hermesgots.dev</a> <a href={gots}>GitHub</a></p>
           </div>
-          <div class="pair">
-            <a class="shot" href="https://hermesgots.dev">
-              <img src={gotsCode.src} width="488" height="540" loading="lazy" alt="Coding sessions in Gots. One asks to run a command, another has a plan ready for review" />
-            </a>
-            <a class="shot" href="https://hermesgots.dev">
-              <img src={gotsResearch.src} width="488" height="540" loading="lazy" alt="A Gots research guide on how transformers work, with 22 sources and 61 claims" />
-            </a>
-          </div>
+          <Show class="gots" label="On a phone, someone asks a Gots bot for a page about a long weekend in Lisbon and answers its one question from the lock screen. The finished page is waiting on their laptop.">
+            <GotsHero client:visible={{ rootMargin: '600px' }} />
+          </Show>
         </section>
 
         <section id="writing">

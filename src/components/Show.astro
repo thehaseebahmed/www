@@ -1,0 +1,12 @@
+---
+// Frames an animated demo of a project (src/shows). What moves is decoration to a screen reader; `label` says it.
+interface Props {
+  label: string;
+  class?: string;
+}
+const { label, class: name } = Astro.props;
+---
+
+<figure class:list={['show', name]} role="img" aria-label={label}>
+  <div aria-hidden="true" inert><slot /></div>
+</figure>

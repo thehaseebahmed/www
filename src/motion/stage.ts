@@ -19,6 +19,7 @@ const all: Record<string, { scene: Scene; labels?: (ex: number) => Label[]; post
   // `poster` is the moment shown to people who prefer reduced motion.
   card: { scene: scenes.postcard, poster: 5 },
   stamp: { scene: scenes.ripple, poster: 1 },
+  weave: { scene: scenes.weave, poster: 0 },
   orlok: { scene: scenes.launcher, poster: 3.4 },
   gots: { scene: scenes.lanes, poster: 5 },
   projects: { scene: scenes.gather, poster: 0 },
@@ -71,7 +72,18 @@ const dots: Dot[] = Array.from({ length: COUNT }, () => ({
 
 const boxOf = (scene: string) => (scene === 'card' || scene === 'stamp' ? boxes[scene] : boxes.stage);
 
+// On phones the page has no stage, and the dots go behind the text.
+const narrow = () => !boxes.stage.clientHeight;
+const drift = () => (scrollY * 0.4) / frame.unit;
+let drifted = 0;
+
 function measure(): Frame {
+  if (name === 'weave') {
+    const [w, h] = [canvas.clientWidth, innerHeight - find('.top').offsetHeight];
+    const unit = w / 10;
+    half = { ex: 5, ey: h / unit / 2 };
+    return { x: w / 2, y: innerHeight - h / 2, unit, pen: 0 };
+  }
   const r = boxOf(name).getBoundingClientRect();
   const unit = Math.max(1, Math.min(r.width, r.height) / 10);
   half = { ex: r.width / unit / 2, ey: r.height / unit / 2 };
@@ -87,6 +99,7 @@ function follow(dt: number) {
 function change(next: string) {
   if (next === name) return;
   name = next;
+  canvas.classList.toggle('behind', next === 'weave');
   const to = measure();
   for (const k of KEYS) rest[k] = frame[k] - to[k];
   began = performance.now() / 1000;
@@ -96,6 +109,8 @@ function change(next: string) {
 const moment = (t: number): Moment => ({
   t,
   ...half,
+  drift: drift(),
+  read: Math.min(1, Math.max(0, scrollY / (root.scrollHeight - innerHeight))),
   pointer: name === 'stamp' && mouse ? near((mouse.x - frame.x) / frame.unit, (mouse.y - frame.y) / frame.unit) : null,
 });
 const near = (x: number, y: number) => (Math.abs(x) < 6 && Math.abs(y) < 6 ? { x, y } : null);
@@ -186,10 +201,14 @@ function step(seconds: number) {
   const m = moment(t);
   labelFade += ((all[name].labels && t > 0.9 ? 1 : 0) - labelFade) * Math.min(1, dt * 5);
 
+  const slid = drift() - drifted;
+  drifted += slid;
+
   dots.forEach((d, i) => {
     // Dots leave for a new scene one after another, not all at once.
     if (d.scene !== name && t > ((i * 37) % COUNT) * 0.004) d.scene = name;
     if (d.scene !== name) return;
+    if (name === 'weave' && i !== HERO) d.now[1] -= slid;
     const to = all[name].scene(i, m);
     const goal = [to.x, to.y, to.w, to.h, to.a];
     const lap = to.lap ?? 0;
@@ -238,7 +257,7 @@ function start() {
 /** Called while scrolling with the section being read. */
 export function show(next: string) {
   section = next;
-  if (next !== 'intro' && all[next]) change(next);
+  if (next !== 'intro' && all[next]) change(narrow() ? 'weave' : next);
   if (next === 'intro' && name !== 'card' && name !== 'stamp') change(angle < 90 ? 'card' : 'stamp');
   if (still.matches) settle();
 }

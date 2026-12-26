@@ -5,7 +5,6 @@
 
 const root = document.documentElement;
 const postcard = document.querySelector<HTMLElement>('.postcard')!;
-const stage = document.querySelector<HTMLElement>('.stage')!;
 const text = document.querySelector<HTMLElement>('.text')!;
 const sections = [...text.querySelectorAll<HTMLElement>('section')];
 
@@ -60,9 +59,7 @@ const addStop = (parent: HTMLElement, y: number) => {
 };
 
 export function paginate(force = false) {
-  const screen = postcard.getBoundingClientRect().height;
-  const beside = stage.getBoundingClientRect().height > screen - 1;
-  const height = screen - (beside ? 0 : stage.getBoundingClientRect().height);
+  const height = postcard.getBoundingClientRect().height;
   const key = [text.clientWidth, height].join();
   if (!force && key === measured) return;
   const place = measured ? current() : -1;
@@ -90,7 +87,7 @@ export function paginate(force = false) {
   const moves = plan.flatMap(({ section, pages, from }) =>
     pages.map((page, n) => {
       const start = top(page[0]);
-      const lead = beside ? (height - (bottom(page.at(-1)!) - start)) / 2 : PAD;
+      const lead = (height - (bottom(page.at(-1)!) - start)) / 2;
       return { section, n, els: page.flat(), by: n * height + lead - (start - from) };
     }),
   );
@@ -102,7 +99,7 @@ export function paginate(force = false) {
   plan.forEach(({ section, pages }) => (section.style.height = `${pages.length * height}px`));
   const intro = document.querySelector<HTMLElement>('#intro')!;
   addStop(intro, 0);
-  addStop(intro, screen);
+  addStop(intro, height);
 
   if (place >= 0) scrollTo({ top: stops()[Math.min(place, stops().length - 1)], behavior: 'instant' });
 }

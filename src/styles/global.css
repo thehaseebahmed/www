@@ -31,7 +31,6 @@
   --accent: #ff4a1c;
   --gutter: 24px;
   --top: 56px;
-  --stage: 31svh;
 }
 
 /* The class is set in Base.astro, from the visitor's choice or their system setting. */
@@ -43,7 +42,8 @@
   --line: #3b3e44;
 }
 
-* {
+/* The shows (src/shows) bring styles of their own. */
+:where(*:not(.ss-stage, .ss-stage *)) {
   box-sizing: border-box;
   min-width: 0;
 }
@@ -94,8 +94,7 @@ h3 {
   letter-spacing: -0.012em;
 }
 
-p,
-li {
+:is(p, li):where(:not(.ss-stage *)) {
   color: var(--soft);
   text-wrap: pretty;
 }
@@ -158,24 +157,24 @@ h3 + ul,
   margin: 0 6px;
 }
 
-.shot {
-  display: block;
-  margin-top: 24px;
+/* The animated demos of Orlok and Gots. Each keeps its shape from the start, so nothing moves when it loads. */
+.show {
+  overflow: hidden;
+  margin: 24px 0 0;
+  container-type: inline-size;
 }
-.shot img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+.show.orlok {
+  aspect-ratio: 960 / 600;
+  border-radius: 14px;
+  background: #1b1416;
 }
-.shot.orlok img {
-  border: 0;
-  border-radius: 0;
-}
-:root:not(.dark) .on-dark,
-.dark .on-light {
-  display: none !important;
+.show.gots {
+  aspect-ratio: 358 / 640;
+  --above: 0px;
+  width: min(100%, 358px, (100svh - var(--top) - var(--above) - 44px) * 358 / 640);
+  margin-inline: auto;
+  /* Its shadows run past the sides */
+  mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
 }
 
 .meta a {
@@ -292,33 +291,26 @@ h3 a {
   height: calc(200svh - 2 * var(--top));
 }
 
-/* Phones: the stage stays at the top and the text scrolls up to it. */
+/* Phones: there is no stage. The dots go behind the text, along the sides of the screen. */
 
+.dots.behind {
+  z-index: -1;
+}
 .stage {
-  position: sticky;
-  z-index: 1;
-  top: var(--top);
-  height: var(--stage);
-  background: var(--bg);
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
+  display: none;
 }
 .text {
   padding: 32px var(--gutter) 0;
 }
 .text section {
-  scroll-margin-top: calc(var(--top) + var(--stage) + 28px);
+  scroll-margin-top: calc(var(--top) + 28px);
   padding-bottom: 15svh;
 }
 .text section > * + div {
   margin-top: 40px;
 }
-.pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
 .text #contact {
-  min-height: calc(100svh - var(--stage) - var(--top));
+  min-height: calc(100svh - var(--top));
   padding-bottom: 40px;
 }
 
@@ -353,12 +345,17 @@ h3 a {
     padding-inline: var(--gutter);
   }
   .stage {
+    display: block;
+    position: sticky;
+    top: var(--top);
     order: 2;
     height: calc(100svh - var(--top));
-    border: 0;
   }
   .text {
     padding: 0;
+  }
+  .show.gots {
+    --above: 280px;
   }
   .text section {
     scroll-margin-top: 0;
@@ -376,6 +373,13 @@ h3 a {
   }
 }
 
+/* Too short for the text and the show together, so the show has the next screen to itself. */
+@media (min-width: 768px) and (max-height: 799px), (min-width: 600px) and (max-height: 500px) {
+  .show.gots {
+    --above: 0px;
+  }
+}
+
 /* One screen at a time. src/scripts/pages.ts lays the sections out and adds the stops. */
 
 .paged {
@@ -387,11 +391,13 @@ h3 a {
 .paged .text {
   padding-block: 0;
 }
-.paged .text section {
+.paged .text section,
+.paged .text #contact {
   display: block;
+  align-content: normal;
   min-height: 0;
   padding-block: 0;
-  scroll-margin-top: calc(var(--top) + var(--stage));
+  scroll-margin-top: var(--top);
 }
 .stop {
   position: absolute;
@@ -401,9 +407,6 @@ h3 a {
   scroll-margin-top: var(--top);
   scroll-snap-align: start;
   scroll-snap-stop: always;
-}
-.text .stop {
-  scroll-margin-top: calc(var(--top) + var(--stage));
 }
 /* When a phone's address bar slides away, the next page must not show under this one. */
 .paged body {
@@ -419,13 +422,6 @@ h3 a {
   height: calc(100lvh - 100svh);
   background: var(--bg);
 }
-@media (min-width: 768px), (min-width: 600px) and (max-height: 500px) {
-  .paged .text section,
-  .text .stop {
-    scroll-margin-top: var(--top);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

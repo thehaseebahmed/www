@@ -13,9 +13,12 @@ affected. Linking to the website is always welcome.
 
 Not covered by this notice, and under their own terms:
 
-- Packages listed in package.json, including Astro (MIT), and the fonts
-  Instrument Sans and Reenie Beanie (SIL Open Font License 1.1).
-- The screenshots in src/assets, which show Orlok
-  (https://github.com/thehaseebahmed/laughing-octo-waffle, AGPL-3.0) and Gots
-  (https://github.com/gotsfather/hermesgots, MIT).
-- Names, book titles and trademarks, which belong to their owners.
+- Packages listed in package.json, including Astro and React (MIT), Lucide (ISC),
+  and the fonts Instrument Sans, Reenie Beanie, Figtree and JetBrains Mono (SIL
+  Open Font License 1.1).
+- The animated demos in src/shows. src/shows/orlok comes from Orlok
+  (https://github.com/thehaseebahmed/laughing-octo-waffle, AGPL-3.0-or-later),
+  src/shows/gots from Gots (https://github.com/gotsfather/hermesgots, MIT) and
+  src/shows/stageshow is the Stageshow kit by Benji Taylor (MIT). The MIT
+  licenses are in their folders.
+- Names, logos, book titles and trademarks, which belong to their owners.

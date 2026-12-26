@@ -30,6 +30,10 @@ export interface Moment {
   ex: number;
   ey: number;
   pointer: { x: number; y: number } | null;
+  /** How far the page has moved the background, in units */
+  drift: number;
+  /** How much of the page has been read, from 0 to 1 */
+  read: number;
 }
 
 export interface Job {
@@ -310,4 +314,19 @@ const shelf: Scene = (i, { t }) => {
   return { x, y: foot - h * 0.56, w: 0.13, h: h * (0.35 + noise(k + 9) * 0.25), a: 1 };
 };
 
-export const scenes = { postcard, ripple, launcher, lanes, gather, filter, metro, shelf };
+/** Phones: two strings of dots behind the text. They keep to the sides, and are faint where they cross it. The coloured dot shows how far down the page you are. */
+const weave: Scene = (i, { t, ex, ey, drift, read }) => {
+  const side = ex - 0.29;
+  if (i === HERO) return dot(side, (read * 2 - 1) * (ey - 0.6), 0.34);
+  const n = i > HERO ? i - 1 : i;
+  const string = n % 2;
+  const span = 2 * ey + 2;
+  const along = (Math.floor(n / 2) + string * 0.5) / 50 - drift / span;
+  const lap = Math.floor(along);
+  const swing = Math.sin(along * span * 0.5 + t * 0.16 + string * Math.PI);
+  const x = Math.tanh(swing * 3.6) * side;
+  const near = ease((Math.abs(x) / side - 0.93) / 0.05);
+  return dot(x, (along - lap - 0.5) * span, 0.1 + 0.1 * noise(n + 40), (0.09 + 0.71 * near) * edges(along - lap, 0.03), lap);
+};
+
+export const scenes = { weave, postcard, ripple, launcher, lanes, gather, filter, metro, shelf };
