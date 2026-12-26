@@ -97,8 +97,8 @@ const cards = [
   .postcard {
     --paper: #f7f3ea;
     --pen: #23262b;
-    /* The biggest 8 by 5 card that leaves room for the header and the button */
-    --w: min(100vw - 2 * var(--gutter), 1200px, (100svh - var(--top) - 104px) * 1.6);
+    /* As big as fits under the header and above the button, up to the size of a card held in the hand */
+    --w: min(100vw - 2 * var(--gutter), 880px, (100svh - var(--top) - 104px) * 1.6);
     --ratio: 8 / 5;
     position: sticky;
     top: var(--top);
@@ -306,7 +306,7 @@ const cards = [
 
   @media (max-aspect-ratio: 1/1) {
     .postcard {
-      --w: min(100vw - 40px, 620px, (100svh - var(--top) - 84px) / 1.5);
+      --w: min(100vw - 40px, 520px, (100svh - var(--top) - 84px) / 1.5);
       --ratio: 2 / 3;
       gap: 6px;
     }
