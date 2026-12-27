@@ -32,13 +32,16 @@ const finished = books.filter((b) => !b.reading);
         <section id="projects">
           <div>
             <h2>Projects</h2>
-            <p>Things I’ve built, mostly for AI agents. The code is all on <a href={links.github}>GitHub</a> if you want a look.</p>
+            <p>
+              Two projects I’m pouring my free time into right now — both open source. You’ll find the rest of my experiments on{' '}
+              <a href={links.github}>GitHub</a>.
+            </p>
           </div>
           <ul class="list">
             {
               projects.map((p) => (
                 <li>
-                  <h3><a href={`https://github.com/${p.repo}`}>{p.name}</a></h3>
+                  <h3><a href={`#${p.name.toLowerCase()}`} data-sound="select">{p.name}</a></h3>
                   <span class="kind">{p.kind}</span>
                   <p>{p.text}</p>
                 </li>
@@ -51,11 +54,12 @@ const finished = books.filter((b) => !b.reading);
           <div>
             <h2>Orlok</h2>
             <p>
-              I’m writing this launcher in <a href="https://blood-lang.org">Blood</a>, a
-              language so new that I had to <a href={`${orlok}/blob/main/docs/feasibility.md`}>check it could carry one</a> first. It’s a port of{' '}
-              <a href="https://github.com/abue-ammar/tinycast">Tinycast</a>.
+              A fast keyboard launcher for macOS, Windows, and Linux — apps, quick math, clipboard sync, and AI chat from one
+              shortcut. I’m building it in <a href="https://blood-lang.org">Blood</a>, a language so new I had to{' '}
+              <a href={`${orlok}/blob/main/docs/feasibility.md`}>check it could carry one</a> first. Yes, I’m quite literally
+              writing it in my own blood.
             </p>
-            <p class="links"><a href="https://orlok.dev">orlok.dev</a> <a href={orlok}>GitHub</a></p>
+            <p class="links"><a href="https://orlok.thehaseebahmed.com">orlok.thehaseebahmed.com</a> <a href={orlok}>GitHub</a></p>
           </div>
           <Show class="orlok" label="Orlok opens an app, searches the web, works out a discount and a sum in euros, and finds something in the clipboard history.">
             <LauncherDemo client:visible={{ rootMargin: '600px' }} />
@@ -66,11 +70,12 @@ const finished = books.filter((b) => !b.reading);
           <div>
             <h2>Gots</h2>
             <p>
-              Ask from your phone, close it, and come back to a pull request. The agents run on your own computer.
+              Your own AI agents, running on your own computer, reachable from your phone. Ask for something, close the app,
+              and come back to a finished page or a pull request.
             </p>
             <p class="more">
-              Give it a claim to check, and one agent looks for proof while another looks for the opposite. Then{' '}
-              <a href={`${gots}/blob/main/docs/adr/0143-a-claim-is-read-in-two-blind-lanes-and-labelled-by-code.md`}>plain code decides</a>,
+              In Research mode, one agent hunts for proof while another argues the opposite — then{' '}
+              <a href={`${gots}/blob/main/docs/adr/0143-a-claim-is-read-in-two-blind-lanes-and-labelled-by-code.md`}>plain code weighs the evidence</a>,
               not a model.
             </p>
             <p class="links"><a href="https://hermesgots.dev">hermesgots.dev</a> <a href={gots}>GitHub</a></p>
@@ -83,8 +88,11 @@ const finished = books.filter((b) => !b.reading);
         <section id="writing">
           <div>
             <h2>Zest, my blog</h2>
-            <p>I write about agents, Linux and Apple. There’s also one complaint about the Paris metro.</p>
-            <p>New here? <a href={startHere}>This one</a> is a good place to start.</p>
+            <p>
+              A space for the curious and caffeinated — where I write about agentic development, Linux, Apple, coffee, and one
+              very earnest complaint about the Paris metro.
+            </p>
+            <p>New here? <a href={startHere}>This post</a> is a good place to start.</p>
             <p class="links"><a href={links.blog}>All posts</a> <a href={links.rss}>RSS</a></p>
           </div>
           <ul class="list posts">
@@ -106,7 +114,10 @@ const finished = books.filter((b) => !b.reading);
         <section id="career">
           <div>
             <h2>Day jobs</h2>
-            <p>What I’ve done for work so far. The long version is on <a href={links.linkedin}>LinkedIn</a>.</p>
+            <p>
+              Over a decade of shipping software with teams from Lahore to Seattle to Amsterdam. The full timeline is on{' '}
+              <a href={links.linkedin}>LinkedIn</a>.
+            </p>
           </div>
           {
             career.map((c) => (
@@ -127,13 +138,11 @@ const finished = books.filter((b) => !b.reading);
             {
               now && (
                 <p>
-                  Right now, {now.href ? <a href={now.href}>{now.title}</a> : now.title} by {now.author}. Tell me what to read next.
+                  Right now, {now.href ? <a href={now.href}>{now.title}</a> : now.title} by {now.author} — tell me what to read next.
                 </p>
               )
             }
-            <p>
-              These are the ones I finished{finished.some((b) => b.title === 'Vibe Coding') && '. Yes, one of them is called Vibe Coding'}.
-            </p>
+            <p>Here’s what I’ve finished recently.</p>
           </div>
           <ul class="list books">
             {
@@ -151,8 +160,9 @@ const finished = books.filter((b) => !b.reading);
           <div>
             <h2>Say hello</h2>
             <p>
-              If you’re building something with agents, or you disagree with one of my posts, I’d like to hear about it. And if
-              you know where to get good filter coffee in your city, tell me that too. <a href={links.linkedin}>LinkedIn</a> is the best place to reach me.
+              Always happy to chat — whether you’re tinkering with AI agents, want to argue with one of my posts, or know a
+              filter coffee spot I shouldn’t miss in your city. Reach me on <a href={links.linkedin}>LinkedIn</a> or{' '}
+              <a href={links.x}>X</a>.
             </p>
             <p class="meta">
               <a href={links.github}>GitHub</a>
