@@ -10,11 +10,14 @@ const houses = [
   { x: 412, y: 108, w: 42, top: 'M0 0 L10 0 L10 -18 L32 -18 L32 0 L42 0', tone: 'mid' },
 ];
 
+const minarets = [40, 202];
+const arches = [63, 81, 161, 179];
+
 // Screens that are taller than wide get an upright card. The route, the stars and the water on
 // both are drawn by the hundred dots, from the same measurements in src/motion/scenes.ts.
 const cards = [
-  { kind: 'wide', box: '0 0 480 300', pakistan: [0, 0], amsterdam: [0, 0], names: [[24, 258], [456, 263]] },
-  { kind: 'tall', box: '0 0 300 450', pakistan: [-4, -16], amsterdam: [-178, 160], names: [[20, 226], [276, 428]] },
+  { kind: 'wide', box: '0 0 480 300', lahore: [0, 0], amsterdam: [0, 0], names: [[24, 258], [456, 263]] },
+  { kind: 'tall', box: '0 0 300 450', lahore: [-4, -16], amsterdam: [-178, 160], names: [[20, 226], [276, 428]] },
 ];
 ---
 
@@ -28,14 +31,35 @@ const cards = [
               class={c.kind}
               viewBox={c.box}
               role="img"
-              aria-label="A postcard. Mountains in Pakistan, canal houses in Amsterdam, and a dotted line between them"
+              aria-label="A postcard. Badshahi Mosque in Lahore, canal houses in Amsterdam, and a dotted line between them"
             >
-              <g transform={`translate(${c.pakistan})`}>
-                <path class="light" d="M20 212 L92 92 L132 156 L160 118 L222 212Z" />
-                <path class="mid" d="M58 212 L128 74 L206 212Z" />
-                <path class="snow" d="M128 74 L148 110 L138 104 L129 118 L119 105 L109 111Z" />
-                <path class="ink" d="M58 54 A17 17 0 1 0 72 82 A21 21 0 0 1 58 54Z" />
-                <path class="ground" d="M20 212 H222" />
+              <g transform={`translate(${c.lahore})`}>
+                <path class="ink" d="M50 38 A15 15 0 1 0 63 63 A18.5 18.5 0 0 1 50 38Z" />
+                <path class="dome" d="M63 148 C58 134 62 122 76 114 C90 122 94 134 89 148 Z" />
+                <path class="finial" d="M76 114 V105" />
+                <path class="dome" d="M153 148 C148 134 152 122 166 114 C180 122 184 134 179 148 Z" />
+                <path class="finial" d="M166 114 V105" />
+                <path class="dome" d="M99 132 C90 112 96 93 121 80 C146 93 152 112 143 132 Z" />
+                <path class="finial" d="M121 80 V68" />
+                {minarets.map((mx) => (
+                  <g>
+                    <path class="light" d={`M${mx - 7} 212 L${mx - 5.5} 112 H${mx + 5.5} L${mx + 7} 212 Z`} />
+                    <rect class="mid" x={mx - 8} y="154" width="16" height="4" rx="1" />
+                    <rect class="mid" x={mx - 7.5} y="112" width="15" height="4" rx="1" />
+                    <rect class="mid" x={mx - 4.5} y="102" width="9" height="10" />
+                    <path class="paper" d={`M${mx - 2} 112 V106 Q${mx} 103.5 ${mx + 2} 106 V112 Z`} />
+                    <path class="dome" d={`M${mx - 5.5} 102 C${mx - 6} 95 ${mx - 3} 92 ${mx} 90 C${mx + 3} 92 ${mx + 6} 95 ${mx + 5.5} 102 Z`} />
+                    <path class="finial" d={`M${mx} 90 V83`} />
+                  </g>
+                ))}
+                <rect class="mid" x="48" y="148" width="146" height="64" />
+                {arches.map((ax) => (
+                  <path class="paper" d={`M${ax - 5.5} 204 V178 Q${ax - 5.5} 171 ${ax} 166 Q${ax + 5.5} 171 ${ax + 5.5} 178 V204 Z`} />
+                ))}
+                <path class="dark" d="M95 212 V118 L97 113 L99 118 V128 H143 V118 L145 113 L147 118 V212 Z" />
+                <path class="paper" d="M105 212 V166 C105 154 114 148 121 142 C128 148 137 154 137 166 V212 Z" />
+                <path class="mid" d="M113 212 V188 C113 182 117 179 121 176 C125 179 129 182 129 188 V212 Z" />
+                <path class="ground" d="M22 212 H220" />
               </g>
               <g transform={`translate(${c.amsterdam})`}>
                 {houses.map((h) => (
@@ -48,7 +72,7 @@ const cards = [
                 ))}
                 <path class="ground" d="M284 212 H460" />
               </g>
-              <text x={c.names[0][0]} y={c.names[0][1]}>Pakistan</text>
+              <text x={c.names[0][0]} y={c.names[0][1]}>Lahore</text>
               <text class="clock" data-zone="Asia/Karachi" x={c.names[0][0]} y={c.names[0][1] + 20} />
               <text x={c.names[1][0]} y={c.names[1][1]} text-anchor="end">Amsterdam</text>
               <text class="clock" data-zone="Europe/Amsterdam" x={c.names[1][0]} y={c.names[1][1] + 19} text-anchor="end" />
@@ -164,11 +188,17 @@ const cards = [
   .paper {
     fill: var(--paper);
   }
-  .snow {
+  .dome {
     fill: var(--paper);
     stroke: #7d828a;
     stroke-width: 1.5;
     stroke-linejoin: round;
+  }
+  .finial {
+    fill: none;
+    stroke: #7d828a;
+    stroke-width: 1.5;
+    stroke-linecap: round;
   }
   .ground {
     fill: none;

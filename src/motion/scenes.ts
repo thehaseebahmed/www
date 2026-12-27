@@ -67,14 +67,14 @@ const CARDS = {
     route: [150, 62, 210, 12, 290, 16, 350, 60],
     water: { from: 292, to: 454, y: 220 },
     // What the stars keep clear of
-    clear: [[36, 40, 86, 96], [100, 62, 160, 220], [60, 84, 190, 220], [30, 150, 230, 220], [284, 66, 462, 220], [140, 22, 210, 72], [180, 8, 330, 42], [310, 20, 366, 70]],
+    clear: [[28, 22, 74, 74], [24, 76, 58, 220], [184, 76, 218, 220], [84, 60, 158, 220], [46, 98, 196, 220], [284, 66, 462, 220], [140, 22, 210, 72], [180, 8, 330, 42], [310, 20, 366, 70]],
     sky: 200,
   },
   tall: {
     size: [300, 450],
-    route: [138, 46, 236, 30, 290, 146, 180, 220],
+    route: [148, 34, 270, 16, 298, 178, 186, 220],
     water: { from: 114, to: 276, y: 380 },
-    clear: [[30, 24, 84, 80], [90, 44, 170, 260], [50, 68, 190, 260], [10, 134, 226, 260], [100, 218, 290, 400], [130, 34, 210, 70], [190, 40, 270, 210], [160, 200, 250, 240]],
+    clear: [[24, 8, 70, 58], [20, 60, 54, 206], [180, 60, 214, 206], [80, 44, 154, 206], [42, 82, 192, 206], [100, 218, 290, 400], [140, 22, 224, 58], [214, 30, 286, 212], [166, 196, 250, 240]],
     sky: 380,
   },
 };
@@ -98,7 +98,7 @@ const starsOf = ({ size, clear, sky }: typeof CARDS.wide | typeof CARDS.tall) =>
 };
 const stars = { wide: starsOf(CARDS.wide), tall: starsOf(CARDS.tall) };
 
-/** The postcard: the way from Pakistan to Amsterdam, the stars and the canal. The coloured dot makes the trip. */
+/** The postcard: the way from Lahore to Amsterdam, the stars and the canal. The coloured dot makes the trip. */
 const postcard: Scene = (i, { t, ex, ey }) => {
   const kind = ex > ey ? 'wide' : 'tall';
   const { size, route, water } = CARDS[kind];
