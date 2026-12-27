@@ -10,6 +10,7 @@ export const site = {
 export const links = {
   linkedin: 'https://www.linkedin.com/in/thehaseebahmed',
   github: 'https://github.com/thehaseebahmed',
+  x: 'https://twitter.com/thehaseebahm3d',
   blog: 'https://zestbyhaseeb.substack.com',
   rss: 'https://zestbyhaseeb.substack.com/feed',
 };
@@ -21,16 +22,10 @@ export const nav = [
   { label: 'Reading', id: 'reading' },
 ];
 
-/** Every project in the list. The first two also get a closer look on the page. */
+/** Every project in the list. Both get a closer look on the page. */
 export const projects: { name: string; repo: string; kind: string; text: string }[] = [
-  { name: 'Orlok', repo: 'thehaseebahmed/laughing-octo-waffle', kind: 'App', text: 'A keyboard launcher for macOS, Windows and Linux' },
+  { name: 'Orlok', repo: 'thehaseebahmed/orlok', kind: 'App', text: 'A fast keyboard launcher for macOS, Windows, and Linux' },
   { name: 'Gots', repo: 'gotsfather/hermesgots', kind: 'App', text: 'Your own AI agents, on your phone' },
-  { name: 'bunq-cli', repo: 'thehaseebahmed/bunq-cli', kind: 'CLI', text: 'The bank bunq, for a terminal or an agent' },
-  { name: 'mempalace-mcp', repo: 'thehaseebahmed/mempalace-mcp', kind: 'MCP', text: 'A separate memory for each user of an agent' },
-  { name: 'instaloader-mcp', repo: 'thehaseebahmed/instaloader-mcp', kind: 'MCP', text: 'Lets an agent read an Instagram post' },
-  { name: 'actual-budget-api', repo: 'thehaseebahmed/actual-budget-api', kind: 'API', text: 'Actual Budget over HTTP' },
-  { name: 'dotfiles', repo: 'thehaseebahmed/dotfiles', kind: 'Setup', text: 'One setup for Windows, macOS and Arch' },
-  { name: 'aspnetcore-clean-architecture', repo: 'thehaseebahmed/aspnetcore-clean-architecture', kind: 'Template', text: 'A starting point for .NET services' },
 ];
 
 /** Marked in the feed. These led the blog's own "Top" list on Substack on 26 December 2026. */

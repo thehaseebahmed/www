@@ -1,6 +1,6 @@
 ---
 import '@fontsource/reenie-beanie/latin-400.css';
-import { links, startHere } from '../data/site';
+import { links } from '../data/site';
 
 const windows = [0, 1, 2].flatMap((row) => [0, 1].map((col) => [col, row]));
 const houses = [
@@ -28,7 +28,7 @@ const cards = [
               class={c.kind}
               viewBox={c.box}
               role="img"
-              aria-label="A postcard. Mountains in Pakistan, canal houses in Amsterdam, and a dotted line between them"
+              aria-label="A postcard from Lahore to Amsterdam, with mountains, canal houses, and a dotted line between them"
             >
               <g transform={`translate(${c.pakistan})`}>
                 <path class="light" d="M20 212 L92 92 L132 156 L160 118 L222 212Z" />
@@ -48,7 +48,7 @@ const cards = [
                 ))}
                 <path class="ground" d="M284 212 H460" />
               </g>
-              <text x={c.names[0][0]} y={c.names[0][1]}>Pakistan</text>
+              <text x={c.names[0][0]} y={c.names[0][1]}>Lahore</text>
               <text class="clock" data-zone="Asia/Karachi" x={c.names[0][0]} y={c.names[0][1] + 20} />
               <text x={c.names[1][0]} y={c.names[1][1]} text-anchor="end">Amsterdam</text>
               <text class="clock" data-zone="Europe/Amsterdam" x={c.names[1][0]} y={c.names[1][1] + 19} text-anchor="end" />
@@ -61,14 +61,15 @@ const cards = [
         <div class="note">
           <h1>Hi, I’m Haseeb.</h1>
           <p>
-            I’m from Pakistan and I live in Amsterdam. I made my first website in fifth grade. Now I build AI tools at{' '}
-            <a href="https://lobsterink.com/">Lobster Ink</a>, and my own apps at home.
+            A lifelong computer nerd who made his first website in fifth grade and somehow turned that curiosity into a career.
+            I build AI tools at <a href="https://lobsterink.com/">Lobster Ink</a> in Amsterdam, and I’m currently hooked on
+            agentic AI development.
           </p>
           <p>
-            I never enjoyed vibe coding. Cleaning up after the model took longer than writing the code myself. Then the models
-            got better, and so did I. If you’ve been there too, <a href={startHere}>start with this post</a>.
+            On the side, I’m building <a href="#orlok" data-sound="select">Orlok</a> and{' '}
+            <a href="#gots" data-sound="select">Hermes Gots</a> — scroll down to see them in action.
           </p>
-          <p>P.S. Where should I drink filter coffee in your city?</p>
+          <p>P.S. Always chasing good coffee when I travel — if your city has a spot I shouldn’t miss, let me know.</p>
         </div>
         <div class="stamp" aria-hidden="true"></div>
         <ul class="address">
